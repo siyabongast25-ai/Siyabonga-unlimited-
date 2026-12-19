@@ -1,10 +1,18 @@
-let wait=add('SIA is thinking...');
-try{
-let r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'openai/gpt-oss-20b',messages:[{role:'system',content:'You are SIA, a friendly AI assistant. Answer simply.'},{role:'user',content:q}]})});
-let data=await r.json();
-wait.innerText=data.choices&&data.choices[0]?data.choices[0].message.content:('Error: '+JSON.stringify(data));
-}catch(e){wait.innerText='Network error. Try again.'}
-}
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIA AI</title><style>
+*{box-sizing:border-box;margin:0}body{background:#0f1f25;color:#fff;font-family:system-ui;height:100vh;padding:10px}
+#chat{max-width:420px;margin:auto;height:100%;background:#1e333b;border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+#head{background:#0dbd8a;padding:14px;font-weight:700}#msgs{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.m{background:#2a444e;padding:10px;border-radius:14px;align-self:flex-start;max-width:88%;white-space:pre-wrap}.me{background:#0dbd8a;align-self:flex-end}
+#inp{display:flex;gap:6px;padding:8px}input{flex:1;padding:13px;border-radius:12px;border:0;background:#2a444e;color:#fff}button{padding:0 16px;border:0;border-radius:12px;background:#0dbd8a;color:#fff;font-weight:700}
+</style></head><body><div id="chat"><div id="head">SIA AI 🧠</div><div id="msgs"></div><div id="inp"><input id="txt" placeholder="Ask SIA..."><button id="send">Send</button></div></div><script>
+let msgs=document.getElementById('msgs'),txt=document.getElementById('txt');let wait=add('Thinking...');
+try{let r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'openai/gpt-oss-20b',messages:[{role:'system',content:'You are SIA, friendly AI. Answer simply.'},{role:'user',content:q}]})});
+let data=await r.json();wait.innerText=data.choices?data.choices[0].message.content:JSON.stringify(data);
+}catch(e){wait.innerText='Network error'}}
 document.getElementById('send').onclick=send;
-txt.onkeydown=function(e){if(e.key==='Enter')send()};
 </script></body></html>
+function add(t,me){let d=document.createElement('div');d.className='m'+(me?' me':'');d.innerText=t;msgs.appendChild(d);return d}
+add('Hey! I am SIA with a real brain 🧠');
+async function send(){let q=txt.value.trim();if(!q)return;txt.value='';add(q,true);
+let key=localStorage.getItem('sia_key');
+if(!key){key=prompt('Paste Groq key gsk_...');if(!key)return;localStorage.setItem('sia_key',key.trim())}
